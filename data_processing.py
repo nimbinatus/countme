@@ -7,6 +7,14 @@ os_groups = {
     "fedora_atomic_desktops": [
         "Silverblue",
         "Kinoite",
+        "Sericea",
+        "Onyx",
+        "Cosmic-atomic",
+    ],
+    "tiny_fedora_atomic_desktops": [
+        "Sericea",
+        "Onyx",
+        "Cosmic-atomic",
     ],
     "universal_blue": [
         "Bluefin",
@@ -22,6 +30,9 @@ os_groups = {
         "IoT",
         "Silverblue",
         "Kinoite",
+        "Sericea",
+        "Onyx",
+        "Cosmic-atomic",
     ]
 }
 

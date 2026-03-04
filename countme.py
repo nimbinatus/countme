@@ -25,7 +25,10 @@ colors = {
     "Server":               "Orange",
     "KDE":                  "Green",
     "CoreOS":               "Pink",
-    "IoT":                  "Red"
+    "IoT":                  "Red",
+    "Sericea":              "Purple",
+    "Cosmic-atomic":        "Pink",
+    "Onyx":                 "Yellow"
 }
 
 def generate_graphs(
@@ -62,6 +65,9 @@ def generate_graphs(
     def number_format(x, pos):
         return f"{int(x / 1000)}k"
 
+    def tiny_number_format(x, pos):
+        return f"{int(x)}"
+
     print("Plotting")
     for fig, oss in [
         ("ublue", ["Bluefin", "Bazzite", "Aurora"]),
@@ -70,6 +76,8 @@ def generate_graphs(
         ("bazzite_purple", ["Bazzite"]),
         ("global", global_os),
         ("upstream", os_groups["upstream_os"]),
+        ("atomics", os_groups["fedora_atomic_desktops"]),
+        ("tiny_atomics", os_groups["tiny_fedora_atomic_desktops"]),
         ("bluefins", ["Bluefin"]),
         # ("bluefins_stacked", ["Bluefin", "Bluefin LTS"]),
         ("aurora", ["Aurora"]),
@@ -133,9 +141,14 @@ def generate_graphs(
         legend_lines = [
             Line2D([0], [0], color=colors[os]) for os in oss
         ]
-        legend_labels = [
-            f"{os} ({os_hits.select(pl.col(os)).drop_nulls().tail(1).item() / 1000:.1f}k)" for os in oss # Add latest hits value to legend
-        ]
+        if fig == "tiny_atomics":
+            legend_labels = [
+                f"{os} ({os_hits.select(pl.col(os)).drop_nulls().tail(1).item():d})" for os in oss # Add latest hits value to legend
+            ]
+        else: 
+            legend_labels = [
+                f"{os} ({os_hits.select(pl.col(os)).drop_nulls().tail(1).item() / 1000:.1f}k)" for os in oss # Add latest hits value to legend
+            ]
         plt.legend(legend_lines, legend_labels, fontsize=16)
 
         plt.title("Active Users (Weekly)", fontsize=20, fontweight="bold", color="black")
@@ -151,10 +164,13 @@ def generate_graphs(
         _, top = plt.ylim()
         plt.ylim(bottom=0)
         
-        if top < 5000:
-            plt.gca().yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, pos : f"{x / 1000:.1f}k"))
+        if fig == "tiny_atomics":
+             plt.gca().yaxis.set_major_formatter(mticker.FuncFormatter(tiny_number_format))
         else:
-            plt.gca().yaxis.set_major_formatter(mticker.FuncFormatter(number_format))
+            if top < 5000:
+                plt.gca().yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, pos : f"{x / 1000:.1f}k"))
+            else:
+                plt.gca().yaxis.set_major_formatter(mticker.FuncFormatter(number_format))
 
         plt.tight_layout()
 
